@@ -19,8 +19,10 @@ Home Assistant can control the ComfoFan S R. It uses the external component
 
 **Done.** Remaining: pick a permanent spot for the board (see "Placement" under step 6).
 
-The device is on Wi-Fi as `zehnder-ventilatie` (IP **192.168.2.45** at the time of writing, MAC
-`B0:3F:D3:51:E4:30`). From now on it can be flashed over the air; USB is no longer needed.
+The device is on Wi-Fi as `zehnder-ventilatie` (MAC `B0:3F:D3:51:E4:30`). **The IP is DHCP and has
+changed already** (192.168.2.45 → 192.168.2.12 on 2026-11-27); resolve it with
+`powershell.exe -c "ping -n 1 zehnder-ventilatie.local"` (WSL has no mDNS) or give it a DHCP
+reservation in the router. HA follows it via mDNS by itself. OTA/logs: `--device <current ip>`.
 
 HA: device `Ventilatie` (config entry `01M73N5DP364E1SXBJZNAN8BAN`), entities
 `fan.ventilatie_ventilatie`, `sensor.ventilatie_wifi_signaal`, `button.ventilatie_herstart_ventilatie_bridge`,
@@ -283,6 +285,24 @@ To erase flash, which clears the stored pairing (and any Wi-Fi entered via the h
    by the fan within 0.3 s when the board is near the fan. **Speed 0 is not off:** the fan accepts it and
    reports `speed: 0x00 voltage: 30`, i.e. its lowest/"away" setting. The dashboard tile therefore opens
    more-info on tap instead of toggling.
+
+## 7b. Another control is in charge (found 2026-11-22)
+
+A manual speed from HA "shuts off after a couple of seconds". The log explains it: 25 s after we set
+speed 4, a device **ID 0xB9, type 0x18** (Zehnder's sensor-type control: CO2 RF / hygro-presence RF)
+sent `0x01` set-voltage frames and the fan went back to `speed 0x00 voltage 0`. The house runs
+demand-controlled ventilation; that sensor is the main control and re-asserts its demand after any
+change. The boost (set-timer) is reverted as well. Since 2026-11-27 the firmware logs these frames as
+`Other control type 0x18 ID 0xB9 -> …: command 0x01 params …` and mirrors every fan broadcast into HA,
+so HA follows other *RF* controls within a second. What HA *sets* only sticks until the sensor speaks
+again; to really control the fan, the sensor would have to be removed from the fan's network (re-pair
+the fan) or its mode changed on the device itself.
+
+**The fan does not broadcast state changes** (checked 2026-11-27: a press on the bathroom switch
+produced no RF frame the ESP could hear, and the fan only replies to whoever asked). So the bathroom
+switch is most likely a *wired* 3-position switch, and HA can only follow it by polling. Therefore
+`update_interval` is **15 s** (was 60 s). Speed 0 = the fan's automatic mode (sensor sets the voltage:
+0/30/39 % seen), **not off**; HA shows it as "off" until an Auto preset is added.
 
 ## 8. Clean up after pairing
 

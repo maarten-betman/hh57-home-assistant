@@ -55,7 +55,8 @@ fan:
     id: zehnder_fan
     name: "Ventilatie"
     nrf905: nrf905_rf
-    update_interval: 60s
+    # 15 s so HA follows the wired wall switch quickly; the fan only answers queries, it never broadcasts.
+    update_interval: 15s
 
 button:
   - platform: restart

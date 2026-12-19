@@ -85,7 +85,7 @@ index e1b1bd1..cdcdd79 100644
      nrf905 = await cg.get_variable(config[CONF_NRF905])
      cg.add(var.set_rf(nrf905))
 diff --git a/components/zehnder/zehnder.cpp b/components/zehnder/zehnder.cpp
-index b5092ae..682816f 100644
+index b5092ae..8404c62 100644
 --- a/components/zehnder/zehnder.cpp
 +++ b/components/zehnder/zehnder.cpp
 @@ -213,6 +213,7 @@ void ZehnderRF::loop(void) {
@@ -96,7 +96,46 @@ index b5092ae..682816f 100644
  
      default:
        break;
-@@ -387,8 +388,6 @@ void ZehnderRF::rfHandleReceived(const uint8_t *const pData, const uint8_t dataL
+@@ -225,6 +226,38 @@ void ZehnderRF::rfHandleReceived(const uint8_t *const pData, const uint8_t dataL
+   nrf905::Config rfConfig;
+ 
+   ESP_LOGD(TAG, "Current state: 0x%02X", this->state_);
++
++  if (this->state_ >= StateIdle) {
++    // Mirror the fan's own settings broadcasts (0x07). The main unit sends these after every change,
++    // whether it came from us, a wall switch or a sensor, so HA follows within a second instead of
++    // waiting for the next poll. Replies to our own query are still handled in StateWaitQueryResponse.
++    if ((pResponse->command == FAN_TYPE_FAN_SETTINGS) && (pResponse->tx_type == this->config_.fan_main_unit_type) &&
++        (pResponse->tx_id == this->config_.fan_main_unit_id) &&
++        !((pResponse->rx_type == this->config_.fan_my_device_type) && (pResponse->rx_id == this->config_.fan_my_device_id))) {
++      const uint8_t speed = pResponse->payload.fanSettings.speed;
++      if ((this->speed != speed) || (this->state != (speed > 0))) {
++        ESP_LOGD(TAG, "Fan settings broadcast (to type 0x%02X ID 0x%02X); speed: 0x%02X voltage: %i timer: %i",
++                 pResponse->rx_type, pResponse->rx_id, speed, pResponse->payload.fanSettings.voltage,
++                 pResponse->payload.fanSettings.timer);
++        this->state = speed > 0;
++        this->speed = speed;
++        this->publish_state();
++      }
++      return;
++    }
++
++    // Commands from other controls on our network (wall switch, CO2/hygro sensor): log them with
++    // their parameters so we can see who sets what.
++    if (((pResponse->command == FAN_FRAME_SETVOLTAGE) || (pResponse->command == FAN_FRAME_SETSPEED) ||
++         (pResponse->command == FAN_FRAME_SETTIMER)) &&
++        !((pResponse->tx_type == this->config_.fan_my_device_type) && (pResponse->tx_id == this->config_.fan_my_device_id))) {
++      ESP_LOGD(TAG, "Other control type 0x%02X ID 0x%02X -> type 0x%02X ID 0x%02X: command 0x%02X params %02X %02X %02X",
++               pResponse->tx_type, pResponse->tx_id, pResponse->rx_type, pResponse->rx_id, pResponse->command,
++               pResponse->payload.parameters[0], pResponse->payload.parameters[1], pResponse->payload.parameters[2]);
++      return;
++    }
++  }
++
+   switch (this->state_) {
+     case StateDiscoveryWaitForLinkRequest:
+       ESP_LOGD(TAG, "DiscoverStateWaitForLinkRequest");
+@@ -387,8 +420,6 @@ void ZehnderRF::rfHandleReceived(const uint8_t *const pData, const uint8_t dataL
                       pResponse->payload.fanSettings.timer);
              this->rfComplete();
  

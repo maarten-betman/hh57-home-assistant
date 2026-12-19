@@ -30,6 +30,13 @@ No RF protocol logic (frames, addresses, channel, timing, state transitions) was
 | `loop()`, `case StateWaitSetSpeedConfirm` | added missing `break;` | It fell through into `default:` (harmless today, but a latent bug). |
 | `rfHandleReceived()`, `StateWaitSetSpeedResponse` / `FAN_TYPE_FAN_SETTINGS` | removed duplicate `this->rfComplete();` | It was called twice in a row; idempotent, so this is cleanup. |
 
+## Behaviour additions in `zehnder/zehnder.cpp` (2026-11-27)
+
+| Location | Change | Why |
+|---|---|---|
+| `rfHandleReceived()`, top, when `state_ >= StateIdle` | Fan settings frames (`0x07`) from the main unit that are *not* a reply to us now update `state`/`speed` and publish. | The fan broadcasts its settings after every change (wall switch, sensor, timer). Upstream ignored those ("unknown state"), so HA only caught up at the next 60 s poll. |
+| same place | Commands `0x01`/`0x02`/`0x03` from other controls are logged with sender, receiver and the first 3 parameter bytes. | To see what the sensor-type control (ID 0xB9, type 0x18) sends; it overrides manual speeds with "set voltage". |
+
 ## Left as-is (deliberately)
 
 - `-Wformat` warnings (`%X`/`%u` with `uint32_t`, which is `unsigned long` on Xtensa). Both are 32-bit on ESP32, so output is correct.
