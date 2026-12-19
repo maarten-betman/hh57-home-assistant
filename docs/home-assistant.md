@@ -20,8 +20,25 @@ HA at `http://homeassistant:8123` (LAN). Dutch entity names. Tariff: Zonneplan d
 | `sensor.shellyplusplugs_fcb4670d5404_power` / `_energy` | its power / energy |
 | `sensor.wasmachine_energy` | washing machine |
 | `sensor.droger_energy` | dryer |
-| `sensor.{wasmachine,droger}_{machine_state,job_state,completion_time,power}` | SmartThings status; end of cycle = job_state `finish` (washer) / `finished` (dryer) |
+| `sensor.{wasmachine,droger}_{machine_state,job_state,completion_time}`, `sensor.wasruimte_{wasmachine,droger}_progress` (%) | LocalThings status. machine_state `idle`/`active`/`pause`; job_state = LocalThings `progress`, end of cycle = `finish` (both). No live power (W) sensor. |
 | `sensor.skoda_enyaq_charging_power` | car charging (mean kW/h ≈ kWh that hour) |
+
+## Samsung washer / dryer (LocalThings, local network)
+
+- SmartThings cloud went paid on 2026-12-15 (API plan required), so the `smartthings`
+  integration was removed on 2026-12-19 and replaced by the custom integration **LocalThings**
+  ([mbillow/localthings](https://github.com/mbillow/localthings), v0.42.0). It talks OCF/CoAP over DTLS
+  directly to the appliances. Not installed via HACS (no HACS here): the code lives in
+  `custom_components/localthings/` (logos in `brand/` left out) and is deployed with
+  `deploy_custom_component.py localthings`. To update: download a new release, replace the folder, redeploy, restart.
+- Dryer **192.168.2.14**, washer **192.168.2.16** (SAMJIN Wi-Fi modules, MAC prefix 68:3a:48), both
+  DA_WM_TP2_20_COMMON. If an IP changes: Reconfigure the entry (DHCP discovery may follow it).
+- Entities were renamed to the old SmartThings IDs (`sensor.wasmachine_energy`, `sensor.droger_energy`,
+  `*_job_state`, ...) so energy statistics continue. New extras: `button.{wasmachine,droger}_{start,pause,stop}`,
+  `binary_sensor.wasmachine_{detergent_low,softener_low}`, `sensor.wasmachine_drum_clean_due_in`.
+- Keep the appliances registered in the Samsung SmartThings app (they reset Wi-Fi otherwise), and
+  allow them internet access: on this board the energy counter only increases while they can reach Samsung.
+- The Samsung TV's SmartThings entities went away with the removal; `media_player.samsung_au7000_55_tv` (DLNA) remains.
 
 ## Oven (Bosch HS836GTB6, Home Connect)
 

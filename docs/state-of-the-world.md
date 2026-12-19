@@ -30,7 +30,8 @@ Snapshot as of 2026-10-10 (bedroom spots updated 2026-12-05). Entity/device deta
   Backup of the one-light original: `backups/toggle_lichten_kantoor-before.json`.
 
 - `was_droger_klaar.json` → `automation.wasmachine_droger_klaar_melding` (added 2026-10-10):
-  push when `sensor.wasmachine_job_state` → `finish` / `sensor.droger_job_state` → `finished`,
+  push when `sensor.wasmachine_job_state` / `sensor.droger_job_state` → `finish` (both `finish` since the
+  2026-12-19 move to LocalThings; was `finished` for the dryer under SmartThings),
   sent only to people whose opt-in toggle is on: `input_boolean.{wasmachine,droger}_melding_{maarten,tessa}`.
   New person = add a toggle + an entry in the automation's `ontvangers` list.
 
@@ -41,8 +42,10 @@ Notifications target `notify.mobile_app_iphone_van_maarten` and
 
 Views: Thuis, Kamers, Energie, **Warmtepomp**, **Wassen**, Automatiseringen, Huis.
 - **Wassen** (added 2026-10-10): Wasmachine / Droger (status, phase, finish time while running,
-  power) / notification opt-in toggles / power history + daily kWh. Backup:
-  `backups/mobiel-dashboard-before-wassen.json`.
+  progress %) / notification opt-in toggles / progress history + daily kWh. Backup:
+  `backups/mobiel-dashboard-before-wassen.json`. 2026-12-19: power (W) cards replaced by progress %
+  and run/stop conditions changed to active/idle for LocalThings (backup
+  `backups/mobiel-dashboard-before-localthings.json`).
 - **Warmtepomp** (added 2026-10-09): Nu / Warm water / Kamers (heatapp room temps + targets, storing-warning, 48 h graph; added 2026-10-26) / Energie & kosten (hourly price line 14d,
   daily avg price bars 30d, daily heat bars, cost-indication card) / Tellers & onderhoud.
 - **Kamers → Oven** section (temperature, status, progress, croissant button, "Oven uit").

@@ -5,7 +5,7 @@
   "mode": "parallel",
   "triggers": [
     {"trigger": "state", "entity_id": "sensor.wasmachine_job_state", "to": "finish", "id": "wasmachine"},
-    {"trigger": "state", "entity_id": "sensor.droger_job_state", "to": "finished", "id": "droger"}
+    {"trigger": "state", "entity_id": "sensor.droger_job_state", "to": "finish", "id": "droger"}
   ],
   "conditions": [],
   "actions": [
