@@ -36,9 +36,10 @@ run(main())
 
 `h.call(type, **kw)` sends a websocket command and returns `result`. Useful types:
 `get_states`, `recorder/statistics_during_period`, `history/history_during_period`,
-`logbook/get_events`, `lovelace/config` (+`/config/save`), `zha/devices`, `zha/permit`,
+`logbook/get_events`, `lovelace/config` (+`/config/save`), `zha/devices`,
 `config/entity_registry/list`, `config/device_registry/list|update`,
-`config/area_registry/list`, `config_entries/get`.
+`config/area_registry/list`, `config_entries/get`. ZHA permit-join is a **service**, not a
+websocket type: `call_service` with `domain="zha", service="permit", service_data={"duration": 254}`.
 
 ### REST patterns (curl)
 

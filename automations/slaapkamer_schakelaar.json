@@ -1,7 +1,7 @@
 {
  "id": "slaapkamer_schakelaar",
  "alias": "Slaapkamer: wandschakelaar (ROBB 4 knoppen)",
- "description": "ROBB smarrt ROB_200-022-0 (Friends of Hue, via Hue bridge). Links = kastverlichting (light.slaapkamer), rechts = WiZ RGB lampen. Boven = aan / vasthouden feller, onder = uit / vasthouden dimmen. Bovenknoppen reageren op indrukken (sneller); beide bovenknoppen tegelijk = alles aan.",
+ "description": "ROBB smarrt ROB_200-022-0 (Friends of Hue, via Hue bridge). Links = kastverlichting (light.slaapkamer), rechts = IKEA KAJPLATS spots (light.slaapkamer_spot_1/_2, ZHA). Boven = aan / vasthouden feller, onder = uit / vasthouden dimmen. Bovenknoppen reageren op indrukken (sneller); beide bovenknoppen tegelijk = alles aan.",
  "mode": "queued",
  "max": 10,
  "triggers": [
@@ -21,19 +21,19 @@
    "trigger": "state",
    "entity_id": "event.works_with_hue_switch_1_button_3",
    "not_from": "unavailable",
-   "id": "wiz_up"
+   "id": "spots_up"
   },
   {
    "trigger": "state",
    "entity_id": "event.works_with_hue_switch_1_button_4",
    "not_from": "unavailable",
-   "id": "wiz_down"
+   "id": "spots_down"
   }
  ],
  "conditions": [],
  "variables": {
   "event_type": "{{ trigger.to_state.attributes.event_type }}",
-  "target_lights": "{{ ['light.wiz_rgbw_tunable_ab2100', 'light.wiz_rgbw_tunable_ab26c2'] if trigger.id.startswith('wiz') else ['light.slaapkamer'] }}",
+  "target_lights": "{{ ['light.slaapkamer_spot_1', 'light.slaapkamer_spot_2'] if trigger.id.startswith('spots') else ['light.slaapkamer'] }}",
   "is_up": "{{ trigger.id.endswith('_up') }}",
   "after_hold": "{{ trigger.from_state is not none and trigger.from_state.attributes.event_type in ['repeat', 'long_press'] }}"
  },
@@ -45,7 +45,7 @@
   {
    "choose": [
     {
-     "conditions": "{{ event_type == 'initial_press' and is_up and trigger.id == 'wiz_up' }}",
+     "conditions": "{{ event_type == 'initial_press' and is_up and trigger.id == 'spots_up' }}",
      "sequence": [
       {
        "action": "light.turn_on",

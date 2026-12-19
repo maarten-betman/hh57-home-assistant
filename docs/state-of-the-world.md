@@ -1,6 +1,6 @@
 # State of the world — what's installed in HA
 
-Snapshot as of 2026-10-10. Entity/device details in `docs/home-assistant.md`.
+Snapshot as of 2026-10-10 (bedroom spots updated 2026-12-05). Entity/device details in `docs/home-assistant.md`.
 
 ## Automations & scripts (in `automations/`, installed via REST)
 
@@ -20,8 +20,11 @@ Snapshot as of 2026-10-10. Entity/device details in `docs/home-assistant.md`.
 - `slaapkamer_schakelaar.json` → `automation.slaapkamer_wandschakelaar_robb_4_knoppen` (added
   2026-11-03): ROBB smarrt ROB_200-022-0 4-button Friends of Hue switch (paired to the **Hue
   bridge**, not ZHA; device "Slaapkamer schakelaar", `event.works_with_hue_switch_1_button_1..4`
-  = TL/BL/TR/BR). Left = `light.slaapkamer` (wardrobe), right = WiZ RGB
-  bulbs (`light.wiz_rgbw_tunable_ab2100`/`_ab26c2`) (swapped 2026-11-03); top = on (WiZ at fixed 2470 K, same as downstairs) / hold brighter, bottom = off / hold dimmer (±15 % per repeat).
+  = TL/BL/TR/BR). Left = `light.slaapkamer` (wardrobe), right = the two IKEA KAJPLATS spots
+  (`light.slaapkamer_spot_1`/`_2`; replaced the WiZ RGBW bulbs 2026-12-05, trigger ids
+  `spots_up`/`spots_down`); top = on (spots at fixed 2470 K, same as downstairs) / hold brighter,
+  bottom = off / hold dimmer (±15 % per repeat). Pre-change copy:
+  `backups/slaapkamer_schakelaar-before-kajplats.json`.
 - `automation.toggle_lichten_kantoor_2` (id 1770229695802): the office Hue switch now toggles
   **all four** office lights together (all-on if none on, else all-off), incl. the AwoX.
   Backup of the one-light original: `backups/toggle_lichten_kantoor-before.json`.
@@ -43,7 +46,7 @@ Views: Thuis, Kamers, Energie, **Warmtepomp**, **Wassen**, Automatiseringen, Hui
 - **Warmtepomp** (added 2026-10-09): Nu / Warm water / Kamers (heatapp room temps + targets, storing-warning, 48 h graph; added 2026-10-26) / Energie & kosten (hourly price line 14d,
   daily avg price bars 30d, daily heat bars, cost-indication card) / Tellers & onderhoud.
 - **Kamers → Oven** section (temperature, status, progress, croissant button, "Oven uit").
-- **Kamers → Slaapkamer** section (WiZ lamp 1/2 with brightness + colour-temp sliders, group tile `light.slaapkamer` + Kast 1/Kast 2). Backup `backups/mobiel-dashboard-before-slaapkamer-wiz.json`.
+- **Kamers → Slaapkamer** section (Spot 1/2 = KAJPLATS spots with brightness + colour-temp sliders, group tile `light.slaapkamer` + Kast 1/Kast 2). Backups `backups/mobiel-dashboard-before-slaapkamer-wiz.json`, `backups/mobiel-dashboard-before-kajplats.json` (2026-12-05, WiZ → KAJPLATS).
 - Croissant buttons use an emoji SVG picture card (no `mdi:croissant`).
 - **Thuis → Ventilatie** section (ComfoFan tile with speed selector, "Hoog 10 min" / "Hoog 30 min"
   boost tiles). Backup `backups/mobiel-dashboard-before-ventilatie.json`.
@@ -70,8 +73,26 @@ Pre-edit backups are in `backups/mobiel-dashboard-before-*.json`.
   repeater near it; the in-room Hue bridge is a *separate* Zigbee network and can't help.
 - Fix: added **two IKEA TRÅDFRI Driver 10W** (master-bedroom PAX) to ZHA as routers/repeaters.
   After power-cycling the AwoX it rose to LQI ~48 and passed a 6/6 command test.
-- To re-pair IKEA remotes: ZHA permit-join (`zha/permit` or the Settings UI) + a `zha_event`
-  automation. **Do NOT use Touchlink** ("hold remote near lamp") — it can pull a driver off ZHA.
+- To re-pair IKEA remotes: ZHA permit-join (service `zha.permit`, `duration` ≤ 254 s, or the
+  Settings UI) + a `zha_event` automation. **Do NOT use Touchlink** ("hold remote near lamp") —
+  it can pull a driver off ZHA.
+
+## Bedroom spots (IKEA KAJPLATS, added 2026-12-05)
+
+- Two **KAJPLATS GU10 white-spectrum** spots replaced the WiZ RGBW bulbs (WiZ config entries
+  removed from HA). They are Matter-over-Thread bulbs; HA has **no Thread border router**, so
+  they run in the bulbs' **hidden Zigbee mode** on ZHA (unofficial per IKEA).
+- Devices *Slaapkamer spot 1* (ieee `00:6c:e4:a4:ff:53:b0:04`) / *Slaapkamer spot 2*
+  (`00:6c:e4:a4:ff:53:93:b0`), area Bedroom, `light.slaapkamer_spot_1` / `_2`, colour temp only
+  (2202–6535 K, no RGB). ZHA shows manufacturer/model empty — normal for this mode.
+- **Pairing:** open permit-join, then power-cycle **12×** (~1 s on / ~1 s off, end on) → bulb
+  pulses cold white. 6× is only the Matter factory reset. **Both spots share one wall switch**, so
+  cycling re-resets the one already paired: twist the paired spot out of its socket first, pair
+  the other, then put it back (same IEEE → it keeps its name/entity IDs).
+- Caveats: firmware updates only arrive over Matter/Thread (not Zigbee); a 6× reset puts a bulb
+  back in Matter mode. ZHA's `available` flag is not proof a spot is really on the network —
+  send it a command to check. Links after pairing: LQI ~52–60, RSSI −85…−87 (spot 1's first
+  join was much weaker, LQI ~24, and it dropped off).
 
 ## Open follow-ups / offers
 

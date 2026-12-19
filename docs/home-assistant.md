@@ -83,9 +83,11 @@ HA at `http://homeassistant:8123` (LAN). Dutch entity names. Tariff: Zonneplan d
   - **Slaapkamer (master):** two IKEA TRÅDFRI Driver 10W (PAX wardrobe), devices renamed
     *Slaapkamer kast* / *Slaapkamer kast 2*; group `light.slaapkamer`; IKEA **RODRET** remote
     bound via automation. These drivers also act as ZHA **repeaters**.
-  - WiZ RGBW bulbs `light.wiz_rgbw_tunable_ab2100` / `_ab26c2` (bedroom, WiFi). Back online
-    2026-11-03 after re-adding in the WiZ app (HA reconnects by MAC). `WiZ Tunable White D97D10`
-    (192.168.2.20, no area) offline since 2026-10-29.
+  - Bedroom spots: two IKEA **KAJPLATS** GU10 white-spectrum bulbs on **ZHA** (hidden Zigbee
+    mode), `light.slaapkamer_spot_1` / `light.slaapkamer_spot_2` (area Bedroom, colour temp
+    2202–6535 K). They replaced the WiZ RGBW bulbs (`light.wiz_rgbw_tunable_ab2100` / `_ab26c2`,
+    removed from HA 2026-12-05). Pairing notes: `docs/state-of-the-world.md`.
+  - `WiZ Tunable White D97D10` (192.168.2.20, no area) offline since 2026-10-29; still in HA.
   - Wall switch **ROBB smarrt ROB_200-022-0** = Sunricher *Friends of Hue* → pair via the **Hue
     app** (Instellingen → Apparaten → +), not ZHA permit-join. Shows up via the hue integration
     as `event.works_with_hue_switch_1_button_1..4`.
